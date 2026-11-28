@@ -98,6 +98,7 @@ export default class WeReadNotesPlugin extends Plugin {
     const vaultId = vault.adapter instanceof FileSystemAdapter ? vault.adapter.getBasePath() : vault.getName();
     const cache = this.dashboardCache = new DashboardCache(vaultId);
     this.registerView(DASHBOARD_VIEW, (leaf) => new WeReadDashboard(leaf, {
+      pluginName: this.manifest.name,
       connect: (signal, forceRefresh, onResult) => {
         const key = this.apiKey();
         return isApiKey(key) ? new DashboardApi(key, transport, signal, cache, forceRefresh, onResult) : undefined;
@@ -204,7 +205,7 @@ export default class WeReadNotesPlugin extends Plugin {
     }
     const key = this.apiKey();
     if (!isApiKey(key)) {
-      new Notice("请在「微信读书」插件设置中添加或选择 API Key", 8500);
+      new Notice(`请在「${this.manifest.name}」插件设置中添加或选择 API Key`, 8500);
       return;
     }
 

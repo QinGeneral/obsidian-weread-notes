@@ -48,6 +48,7 @@ type ShelfItem = {
 };
 
 interface DashboardActions {
+  pluginName: string;
   connect(signal: AbortSignal, forceRefresh: boolean, onResult: (result: CacheResult) => void): DashboardApi | undefined;
   openIndex(): Promise<void>;
   openBookNote(id: string): Promise<void>;
@@ -193,7 +194,7 @@ export class WeReadDashboard extends ItemView {
       freshness.setText(stale ? "离线缓存" : cached ? "本地缓存" : "已更新");
     });
     if (!api) {
-      status(body, "请在「微信读书」插件设置中添加 API Key，再刷新面板。");
+      status(body, `请在「${this.actions.pluginName}」插件设置中添加 API Key，再刷新面板。`);
     } else if (this.bookView) {
       this.renderBook(body, api, this.bookView);
     } else {

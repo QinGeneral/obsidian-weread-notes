@@ -1,11 +1,11 @@
-# 微信读书
+# WeRead Dashboard · 微信读书
 
 在 Obsidian 查看微信读书数据，并把本人的划线、想法和点评同步成每书一篇的 Markdown。这是由 QinGeneral 维护的社区插件，接入微信读书官方 WeRead Skill 1.0.6 的网关。
 
 ## 安装
 
-1. 使用 Obsidian 1.12.0 或更新版本。解压安装包，把里面的 `weread-notes-sync` 文件夹放入目标库的 `.obsidian/plugins/`。
-2. 重新打开库。在「设置 → 第三方插件」里启用「微信读书」。
+1. 使用 Obsidian 1.12.0 或更新版本。从 [GitHub Releases](https://github.com/QinGeneral/obsidian-weread-notes/releases) 下载 `main.js`、`manifest.json` 和 `styles.css`，放入目标库的 `.obsidian/plugins/weread-notes-sync/`。
+2. 重新打开库。在「设置 → 第三方插件」里启用 **WeRead Dashboard**。
 3. 打开插件设置，点击「添加密钥」，粘贴 [微信读书官方页面](https://weread.qq.com/r/weread-skills)提供的 API Key。Obsidian 会以 `weread` 为默认名称保存它。已有密钥也可以在「使用的密钥」中选择。
 4. 点击左侧的书本图标「打开微信读书面板」，或在命令面板搜索「打开数据面板」。
 
@@ -50,3 +50,7 @@ npm run build
 ```
 
 安装所需的文件为 `main.js`、`manifest.json` 和 `styles.css`。微信读书接口见[官方 WeRead Skill](https://github.com/Tencent/WeChatReading)。
+
+## 许可证
+
+[MIT](LICENSE)
