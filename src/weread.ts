@@ -117,10 +117,10 @@ function delay(ms: number, signal: AbortSignal): Promise<void> {
   if (ms <= 0) return Promise.resolve();
   return new Promise((resolve, reject) => {
     const abort = () => {
-      clearTimeout(timer);
-      reject(signal.reason);
+      window.clearTimeout(timer);
+      reject(new DOMException("Request aborted", "AbortError"));
     };
-    const timer = setTimeout(() => {
+    const timer = window.setTimeout(() => {
       signal.removeEventListener("abort", abort);
       resolve();
     }, ms);
@@ -164,15 +164,16 @@ export class WeRead {
       }
       if (status < 200 || status >= 300) throw new Error(`${api} 请求失败（HTTP ${status}）`);
 
-      let reply: T & GatewayReply;
+      let data: unknown;
       try {
-        reply = JSON.parse(text);
+        data = JSON.parse(text) as unknown;
       } catch {
         throw new Error(`${api} 返回了无效的 JSON`);
       }
-      if (!reply || typeof reply !== "object" || Array.isArray(reply)) {
+      if (!data || typeof data !== "object" || Array.isArray(data)) {
         throw new Error(`${api} 返回了无效的响应`);
       }
+      const reply = data as T & GatewayReply;
       if (reply.upgrade_info) this.upgradeAvailable = true;
       if (reply.errcode != null && Number(reply.errcode) !== 0) {
         const code = Number(reply.errcode);

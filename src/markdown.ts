@@ -19,14 +19,18 @@ export function fileSuffix(bookId: string): string {
 }
 
 export function bookFileName(title: string, bookId: string): string {
-  const cleaned = title.normalize("NFC").replace(/[<>:"/\\|?*#[\]^\u0000-\u001f\u007f]/g, " ")
+  const noControls = [...title.normalize("NFC")].map((char) => {
+    const code = char.charCodeAt(0);
+    return code < 32 || code === 127 ? " " : char;
+  }).join("");
+  const cleaned = noControls.replace(/[<>:"/\\|?*#[\]^]/g, " ")
     .replace(/\s+/g, " ").replace(/^[ .]+|[ .]+$/g, "");
   return ([...cleaned].slice(0, 48).join("").trimEnd() || "未命名") + fileSuffix(bookId);
 }
 
 function escapeMarkdown(text: string): string {
   return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
-    .replace(/[\\`*_\[\]~$%|#^!]/g, "\\$&");
+    .replace(/[\\`*_[\]~$%|#^!]/g, "\\$&");
 }
 
 function inline(text: string): string {

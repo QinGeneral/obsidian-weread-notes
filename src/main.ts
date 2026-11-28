@@ -25,7 +25,7 @@ function folderPath(input: string): string {
   const path = input.trim();
   const segments = path.split("/");
   if (segments.some((part) => !part || part.startsWith(".") || part.endsWith(".") ||
-    part.trim() !== part || /[<>:"\\|?*\u0000-\u001f]/.test(part))) {
+    part.trim() !== part || /[<>:"\\|?*]/.test(part) || [...part].some((char) => char.charCodeAt(0) < 32))) {
     throw new Error("请填写库内的相对文件夹路径，例如「阅读/微信读书笔记」");
   }
   return segments.join("/");
@@ -134,7 +134,6 @@ export default class WeReadNotesPlugin extends Plugin {
   onunload(): void {
     this.controller?.abort(PLUGIN_UNLOADED);
     this.status?.hide();
-    this.app.workspace.detachLeavesOfType(DASHBOARD_VIEW);
   }
 
   async openDashboard(): Promise<void> {
@@ -194,7 +193,7 @@ export default class WeReadNotesPlugin extends Plugin {
     const saved = this.app.secretStorage.getSecret(DEFAULT_SECRET)?.trim();
     if (saved) return saved;
     if (!Platform.isDesktopApp) return "";
-    const desktop = globalThis as typeof globalThis & { process?: { env?: Record<string, string | undefined> } };
+    const desktop = window as Window & { process?: { env?: Record<string, string | undefined> } };
     return desktop.process?.env?.WEREAD_API_KEY?.trim() ?? "";
   }
 
@@ -253,13 +252,14 @@ class WeReadSettings extends PluginSettingTab {
   display(): void {
     const { containerEl, plugin } = this;
     containerEl.empty();
-    const keyHelp = document.createDocumentFragment();
-    keyHelp.append("在 ");
-    keyHelp.createEl("a", {
-      text: "微信读书官方页面",
-      href: "https://weread.qq.com/r/weread-skills",
+    const keyHelp = createFragment((fragment) => {
+      fragment.append("在 ");
+      fragment.createEl("a", {
+        text: "微信读书官方页面",
+        href: "https://weread.qq.com/r/weread-skills",
+      });
+      fragment.append(`获取 API Key。添加时会自动保存为「${DEFAULT_SECRET}」。`);
     });
-    keyHelp.append(`获取 API Key。添加时会自动保存为「${DEFAULT_SECRET}」。`);
     const hasDefault = Boolean(this.app.secretStorage.getSecret(DEFAULT_SECRET));
     new Setting(containerEl).setName("API Key").setDesc(keyHelp)
       .addButton((button) => button.setButtonText(hasDefault ? "更新密钥" : "添加密钥")
@@ -311,8 +311,7 @@ class WeReadKeyModal extends Modal {
     const actions = form.createDiv("modal-button-container");
     actions.createEl("button", { type: "button", text: "取消" }).onclick = () => this.close();
     const save = actions.createEl("button", { type: "submit", text: "保存", cls: "mod-cta" });
-    form.addEventListener("submit", async (event) => {
-      event.preventDefault();
+    const submitKey = async () => {
       const key = field.value.trim();
       if (!isApiKey(key)) {
         new Notice("请粘贴以 wrk- 开头的完整 API Key");
@@ -332,6 +331,10 @@ class WeReadKeyModal extends Modal {
         save.disabled = false;
         new Notice("保存密钥时出错，请重试");
       }
+    };
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      void submitKey();
     });
   }
 

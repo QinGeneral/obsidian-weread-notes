@@ -1,5 +1,21 @@
 # WeRead Dashboard · 微信读书
 
+WeRead Dashboard brings your WeRead bookshelf, reading statistics, and personal notes into Obsidian. It can export your highlights and annotations as one Markdown file per book. The dashboard interface is in Chinese.
+
+## Installation
+
+1. Use Obsidian 1.12.0 or later. For manual installation, download `main.js`, `manifest.json`, and `styles.css` from the [latest GitHub release](https://github.com/QinGeneral/obsidian-weread-notes/releases/latest) and put them in `.obsidian/plugins/weread-notes-sync/` inside your vault.
+2. Reload Obsidian and enable **WeRead Dashboard** under **Settings → Community plugins**.
+3. Open the plugin settings, click **添加密钥** (Add key), and paste the API key from the [WeRead Skill page](https://weread.qq.com/r/weread-skills).
+
+## Usage
+
+Click the book icon in the left ribbon to open the dashboard. Browse your bookshelf and reading statistics, or choose **笔记** (Notes) → **同步全部到本地** (Sync all locally) to export your notes into your vault.
+
+The plugin requires a WeRead account and sends the API key and request parameters to the official WeRead gateway for live data. Book covers load from image URLs supplied by WeRead. Exports stay in your vault, and the dashboard's cache is stored locally in Obsidian.
+
+## 中文说明
+
 在 Obsidian 查看微信读书数据，并把本人的划线、想法和点评同步成每书一篇的 Markdown。这是由 QinGeneral 维护的社区插件，接入微信读书官方 WeRead Skill 1.0.6 的网关。
 
 ## 安装
@@ -51,6 +67,6 @@ npm run build
 
 安装所需的文件为 `main.js`、`manifest.json` 和 `styles.css`。微信读书接口见[官方 WeRead Skill](https://github.com/Tencent/WeChatReading)。
 
-## 许可证
+## License · 许可证
 
 [MIT](LICENSE)
