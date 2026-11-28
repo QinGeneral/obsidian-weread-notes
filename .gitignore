@@ -1,0 +1,9 @@
+/.DS_Store
+/.env
+/.env.*
+/.obsidian/
+/data.json
+/node_modules/
+/main.js
+/dist/
+/本地微信读书库/
