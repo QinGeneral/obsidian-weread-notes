@@ -244,14 +244,53 @@ export default class WeReadNotesPlugin extends Plugin {
   }
 }
 
+interface SettingDefinition {
+  name: string;
+  render: (setting: Setting) => void;
+}
+
 class WeReadSettings extends PluginSettingTab {
   constructor(app: App, private readonly plugin: WeReadNotesPlugin) {
     super(app, plugin);
   }
 
+  /** Indexed by Obsidian 1.13 settings search. Older versions keep using display(). */
+  getSettingDefinitions(): SettingDefinition[] {
+    const definitions: SettingDefinition[] = [
+      { name: "API Key", render: (setting) => this.renderApiKey(setting) },
+    ];
+    if (this.hasSecretChoice()) {
+      definitions.push({ name: "使用的密钥", render: (setting) => this.renderSecretChoice(setting) });
+    }
+    definitions.push(
+      { name: "导出文件夹", render: (setting) => this.renderFolder(setting) },
+      { name: "同步笔记", render: (setting) => this.renderSync(setting) },
+      { name: "数据面板缓存", render: (setting) => this.renderCache(setting) },
+    );
+    return definitions;
+  }
+
   display(): void {
-    const { containerEl, plugin } = this;
+    const { containerEl } = this;
     containerEl.empty();
+    for (const definition of this.getSettingDefinitions()) {
+      definition.render(new Setting(containerEl));
+    }
+  }
+
+  private refreshSettings(): void {
+    const tab = this as PluginSettingTab & { update?: () => void };
+    tab.update?.();
+    this.display();
+  }
+
+  private hasSecretChoice(): boolean {
+    const selected = this.plugin.settings.secret;
+    const otherNames = this.app.secretStorage.listSecrets().filter((name) => name !== DEFAULT_SECRET);
+    return otherNames.length > 0 || Boolean(selected && selected !== DEFAULT_SECRET);
+  }
+
+  private renderApiKey(setting: Setting): void {
     const keyHelp = createFragment((fragment) => {
       fragment.append("在 ");
       fragment.createEl("a", {
@@ -261,37 +300,47 @@ class WeReadSettings extends PluginSettingTab {
       fragment.append(`获取 API Key。添加时会自动保存为「${DEFAULT_SECRET}」。`);
     });
     const hasDefault = Boolean(this.app.secretStorage.getSecret(DEFAULT_SECRET));
-    new Setting(containerEl).setName("API Key").setDesc(keyHelp)
+    setting.setName("API Key").setDesc(keyHelp)
       .addButton((button) => button.setButtonText(hasDefault ? "更新密钥" : "添加密钥")
-        .onClick(() => new WeReadKeyModal(this.app, plugin, () => this.display()).open()));
-    const selected = plugin.settings.secret;
+        .onClick(() => new WeReadKeyModal(this.app, this.plugin, () => this.refreshSettings()).open()));
+  }
+
+  private renderSecretChoice(setting: Setting): void {
+    const selected = this.plugin.settings.secret;
     const otherNames = this.app.secretStorage.listSecrets().filter((name) => name !== DEFAULT_SECRET);
-    if (otherNames.length || (selected && selected !== DEFAULT_SECRET)) {
-      new Setting(containerEl).setName("使用的密钥")
-        .addDropdown((field) => {
-          field.addOption("", `默认（${DEFAULT_SECRET}）`);
-          for (const name of otherNames) field.addOption(name, name);
-          if (selected && selected !== DEFAULT_SECRET && !otherNames.includes(selected)) {
-            field.addOption(selected, `${selected}（未找到）`);
-          }
-          field.setValue(selected === DEFAULT_SECRET ? "" : selected).onChange(async (value) => {
-            plugin.settings.secret = value;
-            await plugin.saveData(plugin.settings);
-          });
+    setting.setName("使用的密钥")
+      .addDropdown((field) => {
+        field.addOption("", `默认（${DEFAULT_SECRET}）`);
+        for (const name of otherNames) field.addOption(name, name);
+        if (selected && selected !== DEFAULT_SECRET && !otherNames.includes(selected)) {
+          field.addOption(selected, `${selected}（未找到）`);
+        }
+        field.setValue(selected === DEFAULT_SECRET ? "" : selected).onChange(async (value) => {
+          this.plugin.settings.secret = value;
+          await this.plugin.saveData(this.plugin.settings);
         });
-    }
-    new Setting(containerEl).setName("导出文件夹").setDesc("相对于当前 Obsidian 库的路径。")
+      });
+  }
+
+  private renderFolder(setting: Setting): void {
+    setting.setName("导出文件夹").setDesc("相对于当前 Obsidian 库的路径。")
       .addText((field) => field.setPlaceholder(defaults.folder)
-        .setValue(plugin.settings.folder).onChange(async (value) => {
-          plugin.settings.folder = value.trim() || defaults.folder;
-          await plugin.saveData(plugin.settings);
+        .setValue(this.plugin.settings.folder).onChange(async (value) => {
+          this.plugin.settings.folder = value.trim() || defaults.folder;
+          await this.plugin.saveData(this.plugin.settings);
         }));
-    new Setting(containerEl).setName("同步笔记")
-      .addButton((button) => button.setButtonText("开始同步").setCta().onClick(() => plugin.sync()))
-      .addButton((button) => button.setButtonText("打开索引").onClick(() => plugin.openIndex()));
-    new Setting(containerEl).setName("数据面板缓存")
+  }
+
+  private renderSync(setting: Setting): void {
+    setting.setName("同步笔记")
+      .addButton((button) => button.setButtonText("开始同步").setCta().onClick(() => this.plugin.sync()))
+      .addButton((button) => button.setButtonText("打开索引").onClick(() => this.plugin.openIndex()));
+  }
+
+  private renderCache(setting: Setting): void {
+    setting.setName("数据面板缓存")
       .setDesc("缓存保存在这台设备，已导出的 Markdown 独立保存在库内。")
-      .addButton((button) => button.setButtonText("清除本库缓存").onClick(() => plugin.clearDashboardCache()));
+      .addButton((button) => button.setButtonText("清除本库缓存").onClick(() => this.plugin.clearDashboardCache()));
   }
 }
 
